@@ -1,0 +1,42 @@
+# SAARTHI delivery outcomes
+
+## 1. Roles, identity, secure API and audit
+- Enforce backend authorization for Admin (users, roles, localities, zones, settings, audit, exports and deletions), Researcher (enter/verify data, analysis, memory moderation, rounds and full views), Volunteer (field observations, species and GPS photos), Community member (consented survey/memory and public results), and public visitor (only aggregated dashboard and approved memories).
+- The first registered user becomes Admin; Admin can promote others; users cannot change their own role. Validate/sanitize all server input, prevent IDOR, use safe parameterized ORM calls and escape output. Add rate limiting, strict CORS, security headers, request/upload limits, safe image MIME verification, randomized names, compression and EXIF removal. Do not log passwords, tokens or personal data. Use secure sessions, strong auth protection and no secrets in source. Append audit events for logins, role changes, exports, deletions and moderation. Provide database backup/export and restore instructions.
+- Provide versioned `/api/v1/...` REST endpoints, consistent errors, pagination at 20/page, filtering/sorting and OpenAPI documentation for auth, users/roles, localities/zones/rounds, observations (single and offline batch), biodiversity, surveys/consent, memories/moderation/approved list/take-down, Eco-Score/history, analysis, interventions, reports/exports, admin and public aggregates.
+
+## 2. Localities, zones, rounds and field records
+- Admin/Researcher can create localities with map centre and zones with drawn polygons; default sample zones are Zone A Core, Zone B Hostel, Zone C Playground and Zone D Periphery. Provide Round 1 baseline and later seasonal/intervention rounds for comparisons.
+- Mobile-first forms support Environment, Biodiversity and Geography data. Environment includes waste density (% area), blocked-drain count, waterlogging-point count, pH, turbidity and dissolved oxygen; every water test stores Reading 1 and Reading 2 and computes the average. Label kit readings “indicative, not laboratory grade”. Biodiversity includes tree count, bird species, butterfly species, green cover %, transect ID, species name and photo. Records include latitude/longitude and zone, and calculate distance to nearest recorded drain.
+- Capture GPS with an explicit button; allow photos; validate pH 0–14, percentages 0–100, valid coordinates and non-negative counts; flag outliers; new records remain Unverified until a Researcher verifies them; only verified records feed Eco-Score. Support local drafts and online sync where possible.
+
+## 3. Interconnected problem detection, map and Eco-Score
+- Detect clusters when two or more different problem types (waste, blocked drain, waterlogging) fall within the configurable default radius of 25 m. Display ringed cluster areas and a readable chain such as “Waste -> Blocked drain -> Waterlogging -> Green cover loss”.
+- Compute an Eco-Score for each zone and locality from 0–100 indicator scores using weighted averages (equal weights by default; Admin can change weights). Show the plain-language formula; bands are red <45, amber 45–69 and green >=70. Include zone comparison bars and round-over-round trend lines. Only verified records contribute.
+- Provide an interactive Leaflet/OpenStreetMap map without a paid key, with toggles for waste, drains, waterlogging, biodiversity, community memories, hotspots, zone boundaries and clusters. Public maps blur private-home locations to about 100 m.
+
+## 4. Community memory and privacy-first survey
+- Before any survey or memory submission, show plain-language consent in the user's language explaining purpose, collected data, access, retention, withdrawal and contact; save no data without consent and persist consent version/language/timestamp. For potentially under-18 participants, require parent/guardian/teacher consent and never publish their personal details.
+- Residents can submit text, optional photo (maximum 3, compressed), approximate year, category (waste, water, trees, wildlife, other), map location, and credit-name or anonymous choice. Researchers can moderate pending/approved/rejected. Only approved entries appear publicly. Give each entry a unique ID and “Cite this” button; contributor may take their own entry down at any time.
+- Public memory gallery includes map view and category filter. Surveys require no account, use a random anonymous respondent code, and include Likert awareness, waste seriousness, drainage satisfaction and cleanup willingness plus open-text questions. Researchers can add/edit questions, manually tag text themes and view tag counts. Keep identity/consent separate from survey answers. Public summaries suppress cohorts under 5. Support user view/export/correction/deletion and consent withdrawal with actual deletion including files.
+
+## 5. Biodiversity and solution impact
+- Store repeatable species and green-cover records by transect and round; calculate species richness and Shannon diversity automatically and chart over time.
+- Researchers can log an intervention (for example “drain cleaned on 12 March”) against zone/date, compare the same indicators before/after, and display “Improved”, “No significant change” or “Worsened” with the supporting statistic.
+
+## 6. Analysis, dashboards and reporting
+- Backend analysis includes descriptive statistics per indicator; Spearman correlation between dimensions (e.g. drainage score vs green cover); paired t-test or Wilcoxon signed-rank before/after selected by a simple normality check; hotspot grid or kernel density; cluster detection; Likert percentage summaries; and perception gap (survey responses vs measured values per zone). Every chart has a one-line plain-language explanation.
+- Researcher dashboard shows Eco-Score by zone, trends, clusters, correlations, perception gap, unverified-record count and moderation-queue count. Public dashboard contains aggregated/anonymized data only and shows the limitations: one locality, one season, self-reported answers may be biased, kit readings are indicative.
+- Download CSV and Excel for datasets and a printable PDF summary report containing Eco-Scores, charts, findings and limitations.
+
+## 7. Pages, localization, accessibility and design
+- Provide Home (four dimensions flow into one animated system), How it works (six steps: choose locality, collect data, link problems, compute Eco-Score, act, re-measure), Public Dashboard, Map, Add Observation, Take Survey, Community Memory gallery/submission, Biodiversity, Impact Tracker, Reports and Downloads, About/Team, Ethics and Privacy, Terms, Contact, Login/Register, Researcher dashboard and Admin panel (users, roles, localities, zones, weights, audit log and usage).
+- Support English, Hindi and Odia with a language switcher and extensible translation structure. Meet WCAG 2.1 AA: keyboard navigation, alt text, sufficient contrast, large touch targets and screen-reader labels. Nature-inspired greens/teals, rounded cards, friendly icons, light/dark mode, mobile-first fast loading and beginner-friendly wording.
+
+## 8. Ethics, terms, security and sample data
+- Include clear Privacy Policy, Terms of Use, Cookie notice and Ethics page covering consent, anonymity, moderation and data handling; include a field for institutional ethics/guide approval reference. No third-party trackers, ad cookies or nonessential cookies; never sell/share data; follow India DPDP Act 2023 principles. Use minimum data and anonymous-by-default surveys.
+- Clearly label seeded records SAMPLE DATA wherever shown. Seed Zone A 38, Zone B 57, Zone C 72 and Zone D 64 Eco-Scores plus a few observations, one problem cluster, a few survey answers and approved memories. Admin can delete all sample data with one button; never display sample values as real research results.
+
+## 9. Tests, setup and final review
+- Write tests for Eco-Score calculation, Shannon index, correlations, before/after tests, role permissions and consent rules. Provide friendly errors, loading and empty states.
+- README covers setup, environment variables, first-admin creation, database backup/restore and short volunteer/resident user guides. Review security and privacy against the source brief. Final handoff states (1) done, (2) impossible/incomplete and why, (3) required user configuration (keys/email/domain), and (4) test steps for each role.
